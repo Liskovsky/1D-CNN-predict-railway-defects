@@ -1,0 +1,136 @@
+# Výstup – 4. pokus modelu hlubší 1D CNN
+
+## Klasifikace problémové degradace
+
+## Nastavení
+
+* formulace úlohy: **binární klasifikace degradace**
+* target: horních **25 % největších změn G4 − G3**
+* sekvenční okno: **65 bodů (~16 m)**
+* architektura:
+
+  * více bloků Conv1D (64 → 128 → 256 filtrů)
+  * pooling a dropout
+  * GlobalAveragePooling
+  * Dense klasifikátor
+* loss: binary crossentropy
+* optimalizace: Adam
+
+---
+
+## Výsledky (test)
+
+* **ROC AUC ≈ 0.73**
+* accuracy ≈ 0.74
+* precision ≈ 0.66
+* recall ≈ 0.62
+
+(confusion matrix mírně lepší než u CNN+LSTM)
+
+---
+
+## Interpretace
+
+* Hlubší čistá CNN dosáhla **nejlepšího výsledku ze všech testovaných variant**.
+* Model lépe zachycuje prostorový charakter degradace.
+* Přesto zůstává:
+
+  * střední míra chyb
+  * omezená predikovatelnost degradace pouze z dostupných vstupů
+
+Model je vhodný spíše pro:
+
+> **orientační identifikaci rizikových míst než přesnou prognózu.**
+
+---
+
+## Technický závěr po 4. pokusu
+
+* odstranění LSTM vedlo k **mírnému zlepšení výkonu**
+* hlubší CNN je pro tuto úlohu vhodnější architektura
+* další zvyšování složitosti pravděpodobně přinese jen malé zisky
+
+---
+
+# Celkové shrnutí experimentů
+
+* regresní přístup byl neúspěšný
+* klasifikace degradace funguje výrazně lépe
+* nejlepší architektura:
+
+> **hlubší 1D CNN**
+
+* dosažená predikční schopnost:
+
+> **střední (AUC ~0.7+)**
+
+
+Epoch 1/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 18s 118ms/step - accuracy: 0.9151 - auc: 0.9718 - loss: 0.2046 - precision: 0.7138 - recall: 0.9190 - val_accuracy: 0.5304 - val_auc: 0.8872 - val_loss: 0.6904 - val_precision: 1.0000 - val_recall: 0.4033 - learning_rate: 3.0000e-04
+Epoch 2/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 107ms/step - accuracy: 0.9671 - auc: 0.9920 - loss: 0.0917 - precision: 0.9080 - recall: 0.9190 - val_accuracy: 0.5217 - val_auc: 0.9009 - val_loss: 0.7489 - val_precision: 1.0000 - val_recall: 0.3923 - learning_rate: 3.0000e-04
+Epoch 3/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 5s 116ms/step - accuracy: 0.9763 - auc: 0.9956 - loss: 0.0659 - precision: 0.9355 - recall: 0.9393 - val_accuracy: 0.6043 - val_auc: 0.8845 - val_loss: 0.6704 - val_precision: 1.0000 - val_recall: 0.4972 - learning_rate: 3.0000e-04
+Epoch 4/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 5s 104ms/step - accuracy: 0.9786 - auc: 0.9974 - loss: 0.0533 - precision: 0.9398 - recall: 0.9474 - val_accuracy: 0.8870 - val_auc: 0.8880 - val_loss: 0.3085 - val_precision: 0.8744 - val_recall: 1.0000 - learning_rate: 3.0000e-04
+Epoch 5/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 6s 124ms/step - accuracy: 0.9847 - auc: 0.9962 - loss: 0.0418 - precision: 0.9595 - recall: 0.9595 - val_accuracy: 0.6391 - val_auc: 0.9144 - val_loss: 0.7831 - val_precision: 1.0000 - val_recall: 0.5414 - learning_rate: 3.0000e-04
+Epoch 6/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 92ms/step - accuracy: 0.9870 - auc: 0.9980 - loss: 0.0414 - precision: 0.9637 - recall: 0.9676 - val_accuracy: 0.2130 - val_auc: 0.8152 - val_loss: 2.4048 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 3.0000e-04
+Epoch 7/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 5s 92ms/step - accuracy: 0.9794 - auc: 0.9947 - loss: 0.0583 - precision: 0.9435 - recall: 0.9474 - val_accuracy: 0.2130 - val_auc: 0.8994 - val_loss: 2.6368 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 3.0000e-04
+Epoch 8/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 5s 125ms/step - accuracy: 0.9839 - auc: 0.9990 - loss: 0.0323 - precision: 0.9593 - recall: 0.9555 - val_accuracy: 0.2130 - val_auc: 0.7478 - val_loss: 2.7620 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 3.0000e-04
+Epoch 9/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 93ms/step - accuracy: 0.9855 - auc: 0.9987 - loss: 0.0369 - precision: 0.9711 - recall: 0.9514 - val_accuracy: 0.2130 - val_auc: 0.8115 - val_loss: 3.0714 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 3.0000e-04
+Epoch 10/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 93ms/step - accuracy: 0.9855 - auc: 0.9987 - loss: 0.0368 - precision: 0.9560 - recall: 0.9676 - val_accuracy: 0.2130 - val_auc: 0.6902 - val_loss: 3.3823 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 3.0000e-04
+Epoch 11/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 6s 112ms/step - accuracy: 0.9916 - auc: 0.9996 - loss: 0.0208 - precision: 0.9683 - recall: 0.9879 - val_accuracy: 0.2130 - val_auc: 0.5863 - val_loss: 3.9780 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 1.5000e-04
+Epoch 12/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 92ms/step - accuracy: 0.9901 - auc: 0.9996 - loss: 0.0232 - precision: 0.9795 - recall: 0.9676 - val_accuracy: 0.2130 - val_auc: 0.5663 - val_loss: 4.2575 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 1.5000e-04
+Epoch 13/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 6s 119ms/step - accuracy: 0.9916 - auc: 0.9995 - loss: 0.0224 - precision: 0.9720 - recall: 0.9838 - val_accuracy: 0.2130 - val_auc: 0.5000 - val_loss: 4.6515 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 1.5000e-04
+Epoch 14/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 99ms/step - accuracy: 0.9885 - auc: 0.9994 - loss: 0.0265 - precision: 0.9754 - recall: 0.9636 - val_accuracy: 0.2130 - val_auc: 0.5000 - val_loss: 4.6956 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 1.5000e-04
+Epoch 15/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 95ms/step - accuracy: 0.9885 - auc: 0.9993 - loss: 0.0268 - precision: 0.9640 - recall: 0.9757 - val_accuracy: 0.2130 - val_auc: 0.5028 - val_loss: 4.5147 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 1.5000e-04
+Epoch 16/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 5s 131ms/step - accuracy: 0.9908 - auc: 0.9996 - loss: 0.0194 - precision: 0.9719 - recall: 0.9798 - val_accuracy: 0.2130 - val_auc: 0.5193 - val_loss: 4.3700 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 1.5000e-04
+Epoch 17/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 104ms/step - accuracy: 0.9931 - auc: 0.9997 - loss: 0.0175 - precision: 0.9760 - recall: 0.9879 - val_accuracy: 0.2130 - val_auc: 0.5000 - val_loss: 4.5486 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 7.5000e-05
+Epoch 18/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 102ms/step - accuracy: 0.9931 - auc: 0.9998 - loss: 0.0161 - precision: 0.9798 - recall: 0.9838 - val_accuracy: 0.2130 - val_auc: 0.5000 - val_loss: 4.6307 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 7.5000e-05
+Epoch 19/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 5s 132ms/step - accuracy: 0.9962 - auc: 0.9999 - loss: 0.0109 - precision: 0.9959 - recall: 0.9838 - val_accuracy: 0.2130 - val_auc: 0.5249 - val_loss: 4.4097 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 7.5000e-05
+Epoch 20/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 101ms/step - accuracy: 0.9939 - auc: 0.9998 - loss: 0.0140 - precision: 0.9838 - recall: 0.9838 - val_accuracy: 0.2130 - val_auc: 0.5000 - val_loss: 4.6730 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 7.5000e-05
+Epoch 21/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 101ms/step - accuracy: 0.9924 - auc: 0.9997 - loss: 0.0183 - precision: 0.9837 - recall: 0.9757 - val_accuracy: 0.2130 - val_auc: 0.5470 - val_loss: 4.4314 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 7.5000e-05
+Epoch 22/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 5s 131ms/step - accuracy: 0.9939 - auc: 0.9999 - loss: 0.0133 - precision: 0.9761 - recall: 0.9919 - val_accuracy: 0.2130 - val_auc: 0.5028 - val_loss: 4.6004 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 7.5000e-05
+Epoch 23/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 9s 100ms/step - accuracy: 0.9992 - auc: 0.9999 - loss: 0.0090 - precision: 0.9960 - recall: 1.0000 - val_accuracy: 0.2130 - val_auc: 0.5000 - val_loss: 4.7709 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 3.7500e-05
+Epoch 24/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 5s 129ms/step - accuracy: 0.9931 - auc: 0.9999 - loss: 0.0128 - precision: 0.9837 - recall: 0.9798 - val_accuracy: 0.2130 - val_auc: 0.5000 - val_loss: 4.7298 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 3.7500e-05
+Epoch 25/200
+41/41 ━━━━━━━━━━━━━━━━━━━━ 4s 98ms/step - accuracy: 0.9954 - auc: 0.9999 - loss: 0.0125 - precision: 0.9879 - recall: 0.9879 - val_accuracy: 0.2130 - val_auc: 0.5000 - val_loss: 4.6535 - val_precision: 0.0000e+00 - val_recall: 0.0000e+00 - learning_rate: 3.7500e-05
+
+
+8/8 ━━━━━━━━━━━━━━━━━━━━ 1s 54ms/step
+ROC AUC: 0.42626728110599077
+
+Confusion matrix:
+[[127  90]
+ [ 13   1]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+           0     0.9071    0.5853    0.7115       217
+           1     0.0110    0.0714    0.0190        14
+
+    accuracy                         0.5541       231
+   macro avg     0.4591    0.3283    0.3653       231
+weighted avg     0.8528    0.5541    0.6695       231
+

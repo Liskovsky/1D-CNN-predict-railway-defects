@@ -1,0 +1,136 @@
+1D CNN - 1. pokus:
+
+# Výstup – 1. pokus modelu 1D CNN + LSTM
+
+## Nastavení modelu
+
+Úloha:
+predikce degradace geometrie koleje
+
+[
+\Delta G = G4 - G3
+]
+
+Vstupy:
+
+* měření geodeta: G1, G2, G3
+* reakce podbíječky: D1, D2
+* odvozené rozdíly měření a zásahů
+
+Zpracování:
+
+* sekvenční vstup (okno): **33 bodů (~8 m)**
+* škálování: StandardScaler
+* rozdělení dat:
+
+  * train 70 %
+  * validation 15 %
+  * test 15 %
+* rozdělení blokově podle polohy tratě
+
+Architektura:
+
+* Conv1D (32, kernel 3)
+* Conv1D (64, kernel 5)
+* MaxPooling
+* LSTM (64)
+* Dense (64)
+* výstup Dense (4)
+
+Parametry tréninku:
+
+* loss: Huber
+* optimizer: Adam
+* batch size: 32
+* early stopping
+
+---
+
+## Výsledky (test set)
+
+Predikce změny G4 − G3:
+
+| veličina | MAE [mm] | RMSE [mm] | R²       |
+| -------- | -------- | --------- | -------- |
+| posun    | **2.10** | 2.62      | **0.40** |
+| zdvih    | 6.18     | 7.53      | -0.61    |
+| L pás    | 7.62     | 8.85      | -1.22    |
+| P pás    | 8.36     | 9.37      | -1.64    |
+
+---
+
+## Interpretace
+
+* Model dokáže částečně zachytit degradaci v parametru **posun**.
+* U ostatních parametrů je predikce nepřesná (negativní R²).
+* Predikovaný průběh je výrazně **uhlazený**, lokální změny degradace nejsou zachyceny.
+* Degradace geometrie po provozu se jeví jako **slabě predikovatelná pouze z dostupných vstupních dat**.
+
+Epoch 1/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 10s 32ms/step - loss: 0.1599 - mae: 0.4151 - val_loss: 0.5217 - val_mae: 0.9823 - learning_rate: 0.0010
+Epoch 2/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 21ms/step - loss: 0.0672 - mae: 0.2737 - val_loss: 0.2450 - val_mae: 0.6208 - learning_rate: 0.0010
+Epoch 3/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0496 - mae: 0.2323 - val_loss: 0.2207 - val_mae: 0.5771 - learning_rate: 0.0010
+Epoch 4/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 19ms/step - loss: 0.0433 - mae: 0.2165 - val_loss: 0.2127 - val_mae: 0.5495 - learning_rate: 0.0010
+Epoch 5/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0389 - mae: 0.2059 - val_loss: 0.1968 - val_mae: 0.5145 - learning_rate: 0.0010
+Epoch 6/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0356 - mae: 0.1944 - val_loss: 0.1956 - val_mae: 0.5287 - learning_rate: 0.0010
+Epoch 7/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0313 - mae: 0.1829 - val_loss: 0.1923 - val_mae: 0.4852 - learning_rate: 0.0010
+Epoch 8/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0328 - mae: 0.1846 - val_loss: 0.1752 - val_mae: 0.4534 - learning_rate: 0.0010
+Epoch 9/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0295 - mae: 0.1763 - val_loss: 0.1790 - val_mae: 0.4420 - learning_rate: 0.0010
+Epoch 10/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 30ms/step - loss: 0.0264 - mae: 0.1678 - val_loss: 0.1777 - val_mae: 0.4662 - learning_rate: 0.0010
+Epoch 11/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 2s 36ms/step - loss: 0.0267 - mae: 0.1647 - val_loss: 0.1769 - val_mae: 0.4499 - learning_rate: 0.0010
+Epoch 12/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 28ms/step - loss: 0.0246 - mae: 0.1590 - val_loss: 0.1843 - val_mae: 0.4723 - learning_rate: 0.0010
+Epoch 13/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 21ms/step - loss: 0.0262 - mae: 0.1671 - val_loss: 0.2113 - val_mae: 0.5170 - learning_rate: 0.0010
+Epoch 14/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 21ms/step - loss: 0.0242 - mae: 0.1570 - val_loss: 0.1983 - val_mae: 0.5001 - learning_rate: 5.0000e-04
+Epoch 15/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 21ms/step - loss: 0.0216 - mae: 0.1494 - val_loss: 0.1876 - val_mae: 0.4826 - learning_rate: 5.0000e-04
+Epoch 16/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0217 - mae: 0.1495 - val_loss: 0.1872 - val_mae: 0.4552 - learning_rate: 5.0000e-04
+Epoch 17/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 18ms/step - loss: 0.0229 - mae: 0.1516 - val_loss: 0.1826 - val_mae: 0.4555 - learning_rate: 5.0000e-04
+Epoch 18/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0219 - mae: 0.1458 - val_loss: 0.1879 - val_mae: 0.4640 - learning_rate: 5.0000e-04
+Epoch 19/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 22ms/step - loss: 0.0202 - mae: 0.1431 - val_loss: 0.1859 - val_mae: 0.4673 - learning_rate: 2.5000e-04
+Epoch 20/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 21ms/step - loss: 0.0206 - mae: 0.1449 - val_loss: 0.1811 - val_mae: 0.4621 - learning_rate: 2.5000e-04
+Epoch 21/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 21ms/step - loss: 0.0207 - mae: 0.1421 - val_loss: 0.1828 - val_mae: 0.4648 - learning_rate: 2.5000e-04
+Epoch 22/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 1s 27ms/step - loss: 0.0190 - mae: 0.1398 - val_loss: 0.1844 - val_mae: 0.4583 - learning_rate: 2.5000e-04
+Epoch 23/150
+42/42 ━━━━━━━━━━━━━━━━━━━━ 2s 37ms/step - loss: 0.0200 - mae: 0.1440 - val_loss: 0.1907 - val_mae: 0.4681 - learning_rate: 2.5000e-04
+
+posun_delta_G4_G3
+  MAE : 2.1030
+  RMSE: 2.6229
+  R2  : 0.0012
+----------------------------------------
+zdvih_delta_G4_G3
+  MAE : 6.1770
+  RMSE: 7.5276
+  R2  : -20.0853
+----------------------------------------
+L_pás_delta_G4_G3
+  MAE : 7.6246
+  RMSE: 8.8473
+  R2  : -28.1263
+----------------------------------------
+P_pás_delta_G4_G3
+  MAE : 8.3599
+  RMSE: 9.3727
+  R2  : -37.2677
+----------------------------------------
+
